@@ -251,7 +251,9 @@ function viewTool(){
     ${s.resp ? `<p class="small"><strong>Quem responde:</strong> ${esc(s.resp)}</p>` : ''}
   </section>
   <section class="card stack">
+    <p class="eyebrow">Opção 1</p>
     <h3>Enviar para o paciente responder</h3>
+    <p class="small muted">O paciente responde no celular dele e envia as respostas para você pelo WhatsApp.</p>
     <label class="f" for="pname">${s.resp && /criança/i.test(s.resp) ? 'Nome da criança' : 'Nome do paciente'}<input class="input" id="pname" placeholder="Ex.: Maria S. ou M.S." autocomplete="off"></label>
     <p class="small muted">Por privacidade, use só o primeiro nome ou as iniciais. O nome e as respostas viajam dentro do link.</p>
     ${s.noFeedback ? `<p class="small muted">Por cuidado clínico, este rastreio não mostra devolutiva automática ao paciente. O resultado chega só para você.</p>`
@@ -259,7 +261,13 @@ function viewTool(){
     <button class="btn primary block" id="mklink">Gerar link</button>
     <div id="linkout"></div>
   </section>
-  <button class="btn ghost block" id="applynow">Aplicar agora, neste aparelho</button>
+  <section class="card stack">
+    <p class="eyebrow">Opção 2</p>
+    <h3>Aplicar agora, junto com o paciente</h3>
+    <p class="small muted">Entregue o aparelho ao paciente ou leia as perguntas para ele. Ao terminar, o relatório abre pronto, com o nome do paciente, para baixar em PDF ou enviar a devolutiva pelo WhatsApp.</p>
+    <label class="f" for="pname2">${s.resp && /criança/i.test(s.resp) ? 'Nome da criança' : 'Nome do paciente'}<input class="input" id="pname2" placeholder="Ex.: Maria S. ou M.S." autocomplete="off"></label>
+    <button class="btn primary block" id="applynow">Começar aplicação</button>
+  </section>
   <p class="small muted">${s.ref}</p>`;
 }
 
@@ -384,14 +392,14 @@ function viewPatientIntro(){
   const child = s.resp && /criança/i.test(s.resp);
   return `<section class="access">
     <div style="display:flex;justify-content:center;margin-bottom:6px">${BIGLOGO}</div>
-    <p class="eyebrow">Convite de ${esc(patient.n || 'seu(sua) psicólogo(a)')}</p>
+    <p class="eyebrow">${patient.local ? 'Aplicação na sessão' : 'Convite de ' + esc(patient.n || 'seu(sua) psicólogo(a)')}</p>
     <h1 style="margin-top:6px">Olá${patient.p && !child ? ', ' + esc(patient.p.split(' ')[0]) : ''}</h1>
     <div class="rule"></div>
     <div class="stack" style="text-align:left;position:relative">
-      <p>Você recebeu o questionário <strong>${s.title}</strong>. São ${s.items.length} perguntas rápidas, cerca de ${s.minutes} minutos.</p>
+      <p>${patient.local ? 'Questionário' : 'Você recebeu o questionário'} <strong>${s.title}</strong>. São ${s.items.length} perguntas rápidas, cerca de ${s.minutes} minutos.</p>
       ${s.resp ? `<p class="small"><strong>Quem deve responder:</strong> ${esc(s.resp)}${child && patient.p ? `, pensando em ${esc(patient.p.split(' ')[0])}` : ''}.</p>` : ''}
       <p class="muted small">Não existem respostas certas ou erradas. Responda com sinceridade.</p>
-      <label class="check" for="consent"><input type="checkbox" id="consent"> <span class="small">Concordo em responder e em enviar minhas respostas para ${esc(patient.n || 'meu(minha) profissional')}, que fica responsável por elas. Este questionário é uma triagem e não é um diagnóstico. As respostas não ficam guardadas em nenhum servidor. <a href="privacidade.html" target="_blank" rel="noopener">Saiba mais</a>.</span></label>
+      ${patient.local ? `<label class="check" for="consent"><input type="checkbox" id="consent"> <span class="small">O paciente (ou responsável) concorda em responder e com o registro das respostas neste aparelho, sob responsabilidade de ${esc(patient.n || 'seu(sua) profissional')}. Este questionário é uma triagem e não é um diagnóstico.</span></label>` : `<label class="check" for="consent"><input type="checkbox" id="consent"> <span class="small">Concordo em responder e em enviar minhas respostas para ${esc(patient.n || 'meu(minha) profissional')}, que fica responsável por elas. Este questionário é uma triagem e não é um diagnóstico. As respostas não ficam guardadas em nenhum servidor. <a href="privacidade.html" target="_blank" rel="noopener">Saiba mais</a>.</span></label>`}
       <button class="btn primary block" id="start">Começar</button>
     </div>
   </section>
@@ -566,6 +574,11 @@ function render(){
   if (g) S = {view:g, mode:S.mode, email:S.email, msg:S.msg, need:g === 'profile'};
   $('#app').innerHTML = (VIEWS[S.view] || viewHome)(); bind();
 }
+function finishLocal(){
+  const r = {id:'r'+Date.now(), s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t};
+  results.push(r); saveResults(); patient = null; toast('Relatório pronto');
+  go('report', {r});
+}
 function startPatient(ctx){ patient = {...ctx, a:Array(SCALES[ctx.s].items.length).fill(null), t:Date.now()}; go('pIntro'); }
 
 function bindCards(root){
@@ -613,7 +626,11 @@ function bind(){
       if (!ctx.p) { $('#pname').focus(); toast('Digite o nome do paciente'); return; }
       $('#linkout').innerHTML = linkOut(ctx); bind();
     };
-    $('#applynow').onclick = () => { const ctx = ctxNow(); startPatient({...ctx, p:ctx.p || 'Paciente', sim:true}); };
+    $('#applynow').onclick = () => {
+      const nome = ($('#pname2').value || '').trim();
+      if (!nome) { $('#pname2').focus(); toast('Digite o nome do paciente'); return; }
+      startPatient({s:S.id, p:nome, n:pro.name, c:pro.crp, w:pro.wa, v:false, local:true});
+    };
   }
   const sim = $('#simulate'); if (sim) sim.onclick = () => startPatient({s:S.id, p:($('#pname').value||'').trim(), n:pro.name, c:pro.crp, w:pro.wa, v:!!($('#showres') && $('#showres').checked), sim:true});
 
@@ -622,7 +639,7 @@ function bind(){
     patient.a[S.i] = +b.dataset.opt;
     document.querySelectorAll('[data-opt]').forEach(x => x.setAttribute('aria-pressed', x === b));
     const i = S.i;
-    setTimeout(() => { if (S.view !== 'pQ' || S.i !== i) return; const n = SCALES[patient.s].items.length; if (i < n-1) go('pQ', {i:i+1}); else go('pDone'); }, 220);
+    setTimeout(() => { if (S.view !== 'pQ' || S.i !== i) return; const n = SCALES[patient.s].items.length; if (i < n-1) go('pQ', {i:i+1}); else if (patient.local) finishLocal(); else go('pDone'); }, 220);
   });
   const qb = $('#qback'); if (qb) qb.onclick = () => S.i === 0 ? go('pIntro') : go('pQ', {i:S.i-1});
 
