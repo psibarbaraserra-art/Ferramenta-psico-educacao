@@ -98,6 +98,53 @@ const REFER_ID = {
   h_bipolar:'Psiquiatria, para investigação do espectro bipolar', o_toc:'Psiquiatria e psicoterapia com exposição e prevenção de resposta',
   m_vinculo:'Psiquiatria perinatal e intervenção na relação mãe-bebê', b_compaixao:'Supervisão clínica e psicoterapia pessoal'
 };
+const CRITERIO = {
+  phq9:'Soma dos 9 itens (0 a 3 cada; total 0 a 27). Faixas de Kroenke et al. (2001): 0–4 mínimo, 5–9 leve, 10–14 moderado, 15–19 moderadamente grave, 20–27 grave. O item 9 é item crítico quando diferente de zero.',
+  gad7:'Soma dos 7 itens (0 a 3 cada; total 0 a 21). Faixas de Spitzer et al. (2006): 0–4 mínima, 5–9 leve, 10–14 moderada, 15–21 grave.',
+  phqpanic:'Algoritmo do módulo de pânico do PHQ: indicativo quando as 4 perguntas centrais são "sim" e há 4 ou mais dos 11 sintomas na pior crise.',
+  dass21:'Cada subescala soma 7 itens (0 a 3) e o resultado é multiplicado por 2. Faixas de Lovibond & Lovibond (1995): Depressão 0–9, 10–13, 14–20, 21–27, 28+; Ansiedade 0–7, 8–9, 10–14, 15–19, 20+; Estresse 0–14, 15–18, 19–25, 26–33, 34+ (normal, leve, moderado, grave, extremamente grave).',
+  asq:'Protocolo do NIMH: rastreio positivo com qualquer "sim" nas perguntas 1 a 4; risco agudo com "sim" na pergunta 5.',
+  pcl5:'Soma dos 20 itens (0 a 4 cada; total 0 a 80). Ponto de corte sugerido pelo National Center for PTSD: 31 a 33 (aqui, 33). Regra diagnóstica provisória do DSM-5: item com resposta 2 ou mais conta como sintoma, exigindo 1 item B, 1 C, 2 D e 2 E.',
+  pcptsd5:'Número de respostas "sim" (0 a 5). Ponto de corte recomendado pelo National Center for PTSD: 4; um corte de 3 pode ser considerado quando falsos negativos preocupam (por exemplo, em mulheres).',
+  itq:'Item com resposta 2 ou mais conta como presente. TEPT: um item de cada par de revivência, evitação e ameaça, mais prejuízo funcional. TEPT complexo: critérios de TEPT mais um item de cada par de perturbações na auto-organização (afeto, autoconceito, relações), mais prejuízo funcional (Cloitre et al., 2018).',
+  ace:'Número de experiências adversas relatadas (0 a 10). Quatro ou mais indicam alta exposição (Felitti et al., 1998).',
+  snap:'Contagem dos itens marcados como "bastante" ou "demais" em cada domínio. Seis ou mais em desatenção (itens 1 a 9) e/ou em hiperatividade e impulsividade (itens 10 a 18) indicam sintomas significativos (Swanson; Mattos et al., 2006).',
+  audit:'Soma dos 10 itens (0 a 40). Zonas de risco da OMS: 0–7 baixo risco, 8–15 uso de risco, 16–19 uso nocivo, 20–40 provável dependência.',
+  epds:'Soma dos 10 itens (0 a 30), com pontuação invertida nos itens 3 e 5 a 10. Corte: 10 ou mais, possível depressão; 13 ou mais, provável depressão. O item 10 é item crítico quando diferente de zero.',
+  asrs:'Número de itens da Parte A acima do limiar (itens 1 a 3 a partir de "algumas vezes"; itens 4 a 6 a partir de "frequentemente"). Quatro ou mais: sugestivo de TDAH.',
+  scoff:'Número de respostas "sim" (0 a 5). Duas ou mais: sugestivo de transtorno alimentar.'
+};
+const ITEMCUT = {snap:2, pcl5:2, itq:2, asrs:[2,2,2,3,3,3]};
+function criterioDe(id){
+  const s = SCALES[id];
+  if (CRITERIO[id]) return {txt:CRITERIO[id], oficial:true};
+  const n = s.items.length, per = s.options.length - 1, max = n * per;
+  const faixas = s.levels.map((l,k) => `${k ? s.levels[k-1].max + 1 : 0}–${l.max} ${l.label.toLowerCase()}`).join('; ');
+  return {txt:`Soma simples dos ${n} itens (0 a ${per} cada; total 0 a ${max}). Faixas descritivas: ${faixas}. Essas faixas foram definidas para triagem e não correspondem a pontos de corte validados.`, oficial:false};
+}
+const IDADE = {snap:'Crianças e adolescentes (6 a 18 anos)', n_tea_infantil:'Primeira infância e infância', asq:'A partir de 10 anos', ace:'Adultos (sobre experiências até os 18 anos)'};
+const idadeDe = id => IDADE[id] || (SCALES[id].cats.includes('mat') ? 'Gestantes, puérperas e mães' : 'Adultos');
+const publicoDe = id => SCALES[id].resp || 'O próprio paciente (autorrelato)';
+function indicadores(id, a){
+  const s = SCALES[id], out = [];
+  const cut = ITEMCUT[id];
+  const oficial = cut !== undefined || s.options.length === 2;
+  s.items.forEach((it,i) => {
+    const k = a[i]; if (k == null) return;
+    const opts = itemOpts(s, it), v = itemVal(s, it, k), mx = itemMax(s, it);
+    let hit;
+    if (cut !== undefined) hit = k >= (Array.isArray(cut) ? cut[i] : cut);
+    else if (opts.length === 2) hit = v >= 1;
+    else hit = mx > 0 && v >= mx - 1;
+    if (hit) out.push({n:i+1, q:itemQ(it), r:opts[k]});
+  });
+  const regra = cut !== undefined ? 'Itens que atingem o limiar oficial do instrumento.'
+    : s.options.length === 2 ? 'Itens respondidos com "sim".'
+    : 'Itens assinalados nas duas categorias de maior frequência ou intensidade (critério descritivo, não é ponto de corte).';
+  return {itens:out, regra, oficial};
+}
+const MODAL = {link:'Por link (respondido pelo paciente no próprio aparelho)', sessao:'Em sessão (aplicado com o profissional)', demo:'Demonstração'};
+const fmtHora = t => new Date(t).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
 const referFor = id => REFER_ID[id] || REFER[SCALES[id].cats[0]] || 'Psiquiatria';
 const hypothesis = s => (s.topics && s.topics.length ? s.topics.join('; ') : s.title.replace(/^Rastreio (de |do |da )?/,''));
 
@@ -140,7 +187,9 @@ const sb = LIVE ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey)
 let user = null, sub = null;
 const ativa = a => !!a && a.status !== 'reembolsada' && (!a.expira_em || new Date(a.expira_em) > new Date());
 let pro = LIVE ? {name:'', crp:'', wa:''} : (store.get('pro', null) || DEMO_PRO);
-let results = (store.get('results', null) || EXAMPLES).filter(r => SCALES[r.s]);
+const VALIDADE_MS = 30 * 24 * 60 * 60 * 1000;
+let results = (store.get('results', null) || EXAMPLES).filter(r => SCALES[r.s] && (r.ex || Date.now() - (r.salvo || r.t) < VALIDADE_MS));
+store.set('results', results);
 let S = {view:'home'};
 let lib = {cat:'all', q:''};
 let patient = null;
@@ -170,7 +219,7 @@ function card(id){
 function libraryBody(){
   const q = norm(lib.q.trim());
   if (q) {
-    const hits = ORDER.filter(id => { const s = SCALES[id]; return norm([s.title, s.code, ...(s.topics||[])].join(' ')).includes(q); });
+    const hits = ORDER.filter(id => { const s = SCALES[id]; return norm([s.title, s.code, ...(s.topics||[]), idadeDe(id), publicoDe(id)].join(' ')).includes(q); });
     return hits.length ? `<p class="count">${hits.length} resultado${hits.length>1?'s':''}</p><div class="grid">${hits.map(card).join('')}</div>`
       : `<div class="card center stack"><p class="muted">Nenhum rastreio encontrado para "${esc(lib.q)}".</p></div>`;
   }
@@ -232,7 +281,7 @@ function resultList(list, comExcluir){
 function viewResults(){
   return `${topbar('results')}
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-    <div class="stack"><h2>Resultados recebidos</h2><p class="muted small">Ficam salvos apenas neste aparelho.</p></div>
+    <div class="stack"><h2>Resultados recebidos</h2><p class="muted small">Ficam salvos apenas neste aparelho e são apagados automaticamente após 30 dias. Baixe o PDF dos que precisar guardar.</p></div>
     ${results.length ? `<button class="btn danger" id="delall">${icon('trash',16)} Excluir todos</button>` : ''}
   </div>
   ${resultList(results.slice().sort((a,b) => b.t-a.t), true)}`;
@@ -248,7 +297,7 @@ function viewTool(){
     <p>${s.about}</p>
     ${s.topics && s.topics.length ? `<div class="topics">${s.topics.map(t => `<span class="pill line">${esc(t)}</span>`).join('')}</div>` : ''}
     <div class="btn-row" style="font-size:.85rem"><span class="pill line">${s.items.length} perguntas</span><span class="pill line">${s.minutes} minutos</span><span class="pill ${s.kind==='validado'?'':'gold'}">${s.kind==='validado'?'Escala validada':'Rastreio de triagem'}</span></div>
-    ${s.resp ? `<p class="small"><strong>Quem responde:</strong> ${esc(s.resp)}</p>` : ''}
+    <p class="small"><strong>Faixa etária:</strong> ${esc(idadeDe(id))} · <strong>Quem responde:</strong> ${esc(publicoDe(id))}</p>
   </section>
   <section class="card stack">
     <p class="eyebrow">Opção 1</p>
@@ -321,18 +370,22 @@ function viewReport(){
     </div>`;
   }
   const answers = s.items.map((it,i) => `<tr><td>${i+1}</td><td>${esc(itemQ(it))}</td><td>${esc(itemOpts(s,it)[r.a[i]] ?? '—')}</td></tr>`).join('');
+  const crit = criterioDe(r.s), ind = indicadores(r.s, r.a);
   const shareMsg = `Olá! Segue um resumo do rastreio "${s.title}" de ${r.p}:\n\nResultado: ${c.level.label}\n${c.level.text}\n\nSugestões:\n• ${c.level.care.join('\n• ')}\n\nConversaremos sobre isso na próxima sessão.\n${who.name}`;
   return `${topbar('results')}
   <button class="back no-print" data-go="results">${icon('back',16)} Voltar</button>
   <article class="report">
     <div class="rep-head">
-      <div style="display:flex;gap:10px;align-items:center;min-width:0">${LOGO}<div style="min-width:0"><p class="eyebrow">Relatório de rastreio</p><h2 style="font-size:1.4rem">${s.title}</h2></div></div>
+      <div style="display:flex;gap:10px;align-items:center;min-width:0">${LOGO}<div style="min-width:0"><p class="eyebrow">Ficha de aplicação de instrumento de rastreio</p><h2 style="font-size:1.4rem">${s.title}</h2></div></div>
       ${r.ex ? '<span class="pill line">Exemplo</span>' : ''}
     </div>
     <dl class="kv">
       <dt>Paciente</dt><dd>${esc(r.p)}</dd>
-      <dt>Data</dt><dd>${fmtDate(r.t)}</dd>
-      <dt>Instrumento</dt><dd>${esc(s.kind === 'validado' ? s.code : 'Rastreio de triagem Psique')}</dd>
+      <dt>Data</dt><dd>${fmtDate(r.t)} · ${fmtHora(r.t)}</dd>
+      <dt>Modalidade</dt><dd>${esc(MODAL[r.m] || 'Não registrada')}</dd>
+      <dt>Instrumento</dt><dd>${esc(s.kind === 'validado' ? s.code + ' · escala validada' : 'Rastreio de triagem Psique (não validado)')}</dd>
+      <dt>Faixa etária</dt><dd>${esc(idadeDe(r.s))}</dd>
+      <dt>Respondente</dt><dd>${esc(publicoDe(r.s))}</dd>
       <dt>Profissional</dt><dd>${esc(who.name)}${who.crp ? ' · ' + esc(who.crp) : ''}</dd>
     </dl>
     ${c.flags.map(f => `<div class="alert"><strong>Atenção:</strong> ${f.pro}</div>`).join('')}
@@ -344,6 +397,16 @@ function viewReport(){
       ${bar}
     </section>
     ${c.dims ? `<section class="stack"><h3>Por dimensão</h3>${c.dims.map(d => `<div class="dim"><div class="top"><span>${d.name}</span><span class="muted" style="font-variant-numeric:tabular-nums">${d.label ? `<span style="color:${toneVar(d.tone)}">${d.label}</span> · ` : ''}${d.v}/${d.m}</span></div><div class="bar"><i style="width:${d.m ? d.v/d.m*100 : 0}%;background:${toneVar(d.tone)}"></i></div></div>`).join('')}</section>` : ''}
+    <section class="stack">
+      <h3>Critério de correção</h3>
+      <p class="small">${esc(crit.txt)}</p>
+      ${crit.oficial ? '' : '<p class="small" style="color:var(--t3)">Limitação: instrumento sem validação psicométrica e sem pontos de corte oficiais. Use o resultado apenas como indicador descritivo para a entrevista clínica.</p>'}
+    </section>
+    <section class="stack">
+      <h3>Indicadores identificados</h3>
+      <p class="small muted">${esc(ind.regra)}</p>
+      ${ind.itens.length ? `<ul class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${ind.itens.map(x => `<li><strong>Item ${x.n}:</strong> ${esc(x.q)} <span class="muted">(${esc(x.r)})</span></li>`).join('')}</ul>` : '<p class="small">Nenhum item atingiu o critério.</p>'}
+    </section>
     <section class="edu">
       <h3>O que isso significa</h3>
       <p>${c.level.text}</p>
@@ -362,8 +425,13 @@ function viewReport(){
       </label>
       <button class="btn soft no-print" id="refcopy">Copiar texto de encaminhamento</button>
     </section>` : ''}
-    <details><summary>Respostas item a item</summary><table class="answers" style="margin-top:10px"><tbody>${answers}</tbody></table></details>
-    <p class="disclaimer">Este rastreio é um instrumento de triagem. O resultado não é um diagnóstico e deve ser interpretado por profissional habilitado(a), junto com a entrevista clínica e a história do paciente. ${s.ref}</p>
+    <details open><summary>Respostas registradas</summary><table class="answers" style="margin-top:10px"><tbody>${answers}</tbody></table></details>
+    <section class="stack">
+      <h3>Observações do profissional</h3>
+      <textarea class="input obs no-print" id="obs" rows="4" placeholder="Comportamento durante a aplicação, contexto, dúvidas do paciente... (não fica salvo; entra no PDF)"></textarea>
+      <div class="obs-print small" id="obsp"></div>
+    </section>
+    <p class="disclaimer"><strong>Referência dos parâmetros:</strong> ${s.ref}<br><br>Este documento registra a aplicação de um instrumento de rastreio. O resultado não é um diagnóstico e deve ser interpretado por profissional habilitado(a), junto com a entrevista clínica e a história do paciente. Não constitui laudo nem relatório psicológico (Resolução CFP nº 06/2019) e pode ser anexado ou citado no documento elaborado pelo(a) psicólogo(a).</p>
     <div class="sign"><strong>${esc(who.name)}</strong><span class="muted">${esc(who.crp||'')}</span></div>
   </article>
   <div class="btn-row no-print">
@@ -427,7 +495,7 @@ function viewQuestion(){
 function viewPatientDone(){
   const s = SCALES[patient.s];
   const c = compute(patient.s, patient.a);
-  const res = {s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t, pro:{name:patient.n, crp:patient.c}};
+  const res = {s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t, m:'link', pro:{name:patient.n, crp:patient.c}};
   const url = baseUrl() + '?r=' + enc(res);
   const msg = `Olá! Respondi o questionário "${s.title}". Minhas respostas:\n${url}`;
   const feedback = patient.v && !s.noFeedback;
@@ -575,7 +643,7 @@ function render(){
   $('#app').innerHTML = (VIEWS[S.view] || viewHome)(); bind();
 }
 function finishLocal(){
-  const r = {id:'r'+Date.now(), s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t};
+  const r = {id:'r'+Date.now(), s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t, m:'sessao', salvo:Date.now()};
   results.push(r); saveResults(); patient = null; toast('Relatório pronto');
   go('report', {r});
 }
@@ -645,10 +713,11 @@ function bind(){
 
   const sp = $('#seeAsPro');
   if (sp) sp.onclick = () => {
-    const r = {id:'r'+Date.now(), s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t};
+    const r = {id:'r'+Date.now(), s:patient.s, p:patient.p || 'Paciente', a:patient.a, t:patient.t, m:'demo', salvo:Date.now()};
     results.push(r); saveResults(); patient = null; go('report', {r});
   };
 
+  const obs = $('#obs'); if (obs) obs.oninput = () => { const pv = $('#obsp'); if (pv) pv.textContent = obs.value; };
   const rcp = $('#refcopy'); if (rcp) rcp.onclick = () => copy($('#reftxt').value, '#reftxt', 'Texto copiado');
   const pdf = $('#pdf'); if (pdf) pdf.onclick = () => { try { window.print(); } catch(e){} };
 
@@ -720,7 +789,7 @@ function openResult(r){
   if (!(res && SCALES[res.s] && Array.isArray(res.a))) return false;
   const key = res.s + res.t + res.p;
   let saved = results.find(x => x.key === key);
-  if (!saved) { saved = {...res, id:'r'+Date.now(), key}; results.push(saved); saveResults(); }
+  if (!saved) { saved = {...res, id:'r'+Date.now(), key, salvo:Date.now()}; results.push(saved); saveResults(); }
   go('report', {r:saved}); return true;
 }
 (async function boot(){
