@@ -1,0 +1,26 @@
+# Mantém o projeto Supabase do Psique Rastreios ativo.
+# O plano gratuito do Supabase pausa projetos após 7 dias sem uso;
+# esta tarefa faz uma consulta leve ao banco a cada 3 dias.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: "17 11 */3 * *"   # a cada 3 dias, às 11:17 UTC (07:17 em Manaus)
+  workflow_dispatch: {}       # permite rodar manualmente pela aba Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta leve ao banco
+        run: |
+          # chave pública (publishable), a mesma que já fica no app
+          KEY="sb_publishable_88sPv20T9csLi-8biKBpwQ_RnmvOqP1"
+          URL="https://apdmcrstwrgfoyglmjwu.supabase.co"
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "apikey: $KEY" "$URL/rest/v1/assinaturas?select=email&limit=1")
+          echo "Resposta do banco: $code"
+          # 200 ou 401 (sem permissão para anônimo) significam que o banco respondeu
+          if [ "$code" != "200" ] && [ "$code" != "401" ]; then
+            echo "O banco não respondeu como esperado. Verifique se o projeto foi pausado."
+            exit 1
+          fi
