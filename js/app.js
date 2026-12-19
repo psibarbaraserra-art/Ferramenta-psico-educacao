@@ -119,8 +119,8 @@ const CRITERIO = {
   phqalimentar:'Algoritmo do PHQ: bulimia nervosa quando os itens 1, 2 e 3 são "sim" e há comportamentos compensatórios com frequência de duas vezes por semana (item 8); transtorno de compulsão alimentar quando os itens 1, 2 e 3 são "sim" sem essa frequência de compensação.'
 };
 const ITEMCUT = {snap:2, pcl5:2, itq:2, asrs:[2,2,2,3,3,3]};
-function criterioDe(id){
-  const s = SCALES[id];
+function criterioDe(id, sv){
+  const s = sv || SCALES[id];
   if (CRITERIO[id]) return {txt:CRITERIO[id], oficial:true};
   const n = s.items.length, per = s.options.length - 1, max = n * per;
   const faixas = s.levels.map((l,k) => `${k ? s.levels[k-1].max + 1 : 0}–${l.max} ${l.label.toLowerCase()}`).join('; ');
@@ -183,8 +183,15 @@ const itemOpts = (s, it) => (typeof it === 'object' && it.o) || s.options;
 const itemVal = (s, it, k) => (typeof it === 'object' && it.v) ? it.v[k] : k;
 const itemMax = (s, it) => (typeof it === 'object' && it.v) ? Math.max(...it.v) : itemOpts(s, it).length - 1;
 
+function scaleFor(id, a){
+  const s0 = SCALES[id];
+  const n = a ? a.length : s0.items.length;
+  if (!s0.levelsFor || n >= s0.items.length) return s0;
+  return {...s0, items:s0.items.slice(0, n), levels:s0.levelsFor(n), versaoAnterior:n,
+    dims:s0.dims ? s0.dims.map(d => ({...d, items:d.items.filter(i => i < n)})).filter(d => d.items.length) : s0.dims};
+}
 function compute(id, a){
-  const s = SCALES[id];
+  const s = scaleFor(id, a);
   const v = s.items.map((it, i) => itemVal(s, it, a[i] ?? 0));
   let r = {total:v.reduce((x,y) => x+y, 0), max:s.items.reduce((x,it) => x + itemMax(s, it), 0), unit:'pontos'};
   if (s.compute) r = {...r, ...s.compute(v)};
@@ -388,7 +395,7 @@ function viewProfile(){
 
 /* ---------- Relatório ---------- */
 function viewReport(){
-  const r = S.r, s = SCALES[r.s], c = compute(r.s, r.a);
+  const r = S.r, s = scaleFor(r.s, r.a), c = compute(r.s, r.a);
   const who = r.pro || pro;
   let bar = '';
   if (!c.noBar && s.levels) {
@@ -403,7 +410,7 @@ function viewReport(){
     </div>`;
   }
   const answers = s.items.map((it,i) => `<tr><td>${i+1}</td><td>${esc(itemQ(it))}</td><td>${esc(itemOpts(s,it)[r.a[i]] ?? '—')}</td></tr>`).join('');
-  const crit = criterioDe(r.s), ind = indicadores(r.s, r.a);
+  const crit = criterioDe(r.s, s), ind = indicadores(r.s, r.a);
   const shareMsg = `Olá! Segue um resumo do rastreio "${s.title}" de ${r.p}:\n\nResultado: ${c.level.label}\n${c.level.text}\n\nSugestões:\n• ${c.level.care.join('\n• ')}\n\nConversaremos sobre isso na próxima sessão.\n${who.name}`;
   return `${topbar('results')}
   <button class="back no-print" data-go="results">${icon('back',16)} Voltar</button>
@@ -430,6 +437,7 @@ function viewReport(){
       ${bar}
     </section>
     ${c.dims ? `<section class="stack"><h3>Por dimensão</h3>${c.dims.map(d => `<div class="dim"><div class="top"><span>${d.name}</span><span class="muted" style="font-variant-numeric:tabular-nums">${d.label ? `<span style="color:${toneVar(d.tone)}">${d.label}</span> · ` : ''}${d.v}/${d.m}</span></div><div class="bar"><i style="width:${d.m ? d.v/d.m*100 : 0}%;background:${toneVar(d.tone)}"></i></div></div>`).join('')}</section>` : ''}
+    ${s.versaoAnterior ? `<p class="small muted">Aplicado na versão anterior deste rastreio (${s.versaoAnterior} perguntas). A pontuação usa os critérios daquela versão.</p>` : ''}
     <section class="stack">
       <h3>Critério de correção</h3>
       <p class="small">${esc(crit.txt)}</p>

@@ -28,7 +28,7 @@ Atualizado em 19/12/2026. Regra do catálogo: só entram instrumentos cuja fonte
 Cada instrumento mostra a seção "Outros instrumentos para investigar este tema", com os demais instrumentos do mesmo tema (mapa `TEMAS` em `js/app.js`).
 
 ## Rastreios Psique (63)
-Instrumentos de triagem autorais, construídos a partir do DSM-5-TR e da CID-11. A ficha de cada um informa a soma simples, as faixas descritivas e a limitação: **sem validação psicométrica e sem pontos de corte oficiais**.
+Instrumentos de triagem autorais, construídos a partir do DSM-5-TR e da CID-11. Em 19/12/2026, 62 deles foram ampliados de 8 a 10 para 13 a 18 perguntas (312 perguntas novas). As perguntas novas entram depois das originais, e resultados antigos continuam pontuados pela versão anterior. A ficha de cada um informa a soma simples, as faixas descritivas e a limitação: **sem validação psicométrica e sem pontos de corte oficiais**.
 
 ## Próximos passos para ampliar o catálogo
 1. Pedir confirmação por escrito aos autores ou detentores dos instrumentos marcados como "necessita de confirmação".

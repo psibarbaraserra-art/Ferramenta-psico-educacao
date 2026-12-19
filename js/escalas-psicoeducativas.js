@@ -14,24 +14,114 @@ const SUP = {
 };
 P.support = SUP;
 
+/* Perguntas adicionais dos Rastreios Psique (ampliação de dezembro/2026).
+   Entram depois das perguntas originais, para manter a leitura de resultados antigos. */
+const EXTRA = {
+  /* ---------- Ansiedade ---------- */
+  a_social:['Evito fazer perguntas ou dar opiniões em grupo, mesmo quando sei a resposta.','Tenho medo de que percebam minha ansiedade (voz trêmula, rosto vermelho, mãos suando).','Uso desculpas para não participar de festas, reuniões ou confraternizações.','Fico ansioso(a) dias antes de um compromisso social importante.','Evito ligar ou atender telefonemas, preferindo mensagens escritas.','A ansiedade social atrapalha meus estudos, meu trabalho ou meus relacionamentos.'],
+  a_fobia:['Evito ver fotos, vídeos ou falar sobre o que temo.','Preciso de alguém por perto para enfrentar a situação que temo.','Já tive uma crise de medo intenso (pânico) diante do que temo.','Penso com antecedência em como vou evitar o que temo.','Meu medo é maior do que o das outras pessoas na mesma situação.'],
+  a_separacao:['Tenho dificuldade de dormir sem a presença de uma pessoa próxima.','Sinto ansiedade intensa quando uma pessoa querida viaja ou se atrasa.','Evito compromissos que me afastem de casa ou das pessoas importantes para mim.','Imagino com frequência acidentes ou doenças acontecendo com quem eu amo.','Essa preocupação dura semanas ou meses, e não apenas em momentos específicos.'],
+  a_saude:['Interpreto sintomas comuns (dor de cabeça, cansaço, palpitação) como sinal de doença grave.','Tenho medo de morrer de uma doença que ainda não foi descoberta.','Fico muito ansioso(a) quando sei que alguém próximo está doente.','Fico desconfiado(a) quando um médico diz que não tenho nada.','Essa preocupação dura seis meses ou mais, mesmo que o foco mude de uma doença para outra.'],
+  a_desempenho:['Sinto que preciso provar o meu valor o tempo todo.','Fico ansioso(a) quando alguém observa meu trabalho.','Tenho dificuldade de dormir na véspera de uma avaliação ou apresentação.','Desisto de oportunidades por medo de não ter bom desempenho.','Me cobro muito mais do que cobro os outros.'],
+
+  /* ---------- Humor ---------- */
+  h_distimia:['Sinto pouco prazer mesmo nas coisas de que costumava gostar.','Tenho dificuldade de me sentir otimista, mesmo quando as coisas vão bem.','Me sinto mais irritado(a) ou impaciente do que antes.','Tenho a sensação de estar sempre "arrastando" o dia.','As pessoas próximas comentam que estou sempre desanimado(a).'],
+  h_sazonal:['Nessa época, tenho mais dificuldade de acordar e começar o dia.','Nessa época, minha concentração e meu rendimento diminuem.','Nessa época, fico mais irritado(a) ou choroso(a).','Pessoas próximas percebem que eu mudo em determinada época do ano.','Planejo menos atividades sociais nos meses mais escuros ou chuvosos.'],
+  h_desesperanca:['Acho que não adianta pedir ajuda.','Sinto que estou preso(a) numa situação sem saída.','Penso que os outros ficariam melhor sem mim.','Não consigo imaginar nada que me faria sentir melhor.','Sinto que já desisti de muitas coisas importantes para mim.'],
+  h_oscilacoes:['Tenho períodos de muita energia seguidos de períodos de muito desânimo.','Meu sono muda bastante conforme meu humor.','Minha autoestima oscila: às vezes me sinto ótimo(a), às vezes péssimo(a).','Quando estou bem, faço planos que depois não consigo manter.','Minhas oscilações duram dias, e não apenas horas.'],
+  h_bipolar:['Durante esses períodos, você fez vários planos ou projetos novos ao mesmo tempo?','Você ficou mais sociável ou desinibido(a) do que costuma ser, a ponto de chamar atenção?','Teve mais interesse em sexo do que o habitual?','Esses períodos duraram quatro dias ou mais?','Alguém da sua família tem diagnóstico de transtorno bipolar?'],
+
+  /* ---------- Saúde materna ---------- */
+  m_ansiedade:['Tenho medo de não perceber se o bebê estiver doente.','Pesquiso na internet sobre doenças do bebê e fico mais preocupada.','Tenho dificuldade de relaxar mesmo quando alguém de confiança está com o bebê.','Sinto um aperto no peito ou nó na garganta quando penso no bebê.','Evito sair de casa com o bebê por medo de que algo aconteça.'],
+  m_blues:['Me sinto sozinha, mesmo com pessoas por perto.','Fico irritada com pessoas próximas sem motivo claro.','Sinto falta de apetite ou como muito mais do que o normal.','Tenho dificuldade de me concentrar.','Os momentos de tristeza estão ficando mais longos ou mais frequentes.'],
+  m_sobrecarga:['Sinto que ninguém percebe o quanto eu faço.','Acordo cansada, mesmo depois de dormir.','Deixo de cuidar da minha saúde por falta de tempo.','Me sinto culpada quando peço ajuda.','Tenho a sensação de que, se eu parar, tudo desmorona.'],
+  m_burnout:['Tenho a sensação de que não aguento mais.','Grito ou perco o controle com meus filhos com mais frequência do que antes.','Sinto que meus filhos estão melhor com outras pessoas do que comigo.','Tenho pensamentos de que gostaria de não ter tido filhos, e me sinto culpado(a) por isso.','Não consigo me lembrar da última vez que descansei de verdade.'],
+  m_adaptacao:['Sinto saudade da minha vida profissional ou dos meus projetos.','Tenho dificuldade de pedir ou aceitar ajuda.','Me sinto julgada pela forma como cuido do bebê.','Sinto que perdi a liberdade.','Tenho dificuldade de conciliar a maternidade com outras áreas da vida.'],
+  m_culpa:['Sinto que deveria brincar ou estar mais tempo com meus filhos.','Me sinto culpada por me sentir cansada ou irritada com a maternidade.','Me culpo por escolhas como o tipo de parto ou a amamentação.','Acho que sou a responsável por tudo o que dá errado em casa.','A culpa me impede de aproveitar momentos bons.'],
+  m_vinculo:['Tenho dificuldade de acalmar o bebê quando ele chora.','Fico tensa ou ansiosa quando estou sozinha com o bebê.','Sinto que não conheço o meu bebê.','Tenho medo de não amar o meu bebê como deveria.','Sinto vontade de ficar longe do bebê.'],
+  m_gestacao:['Tenho pensamentos negativos sobre a gravidez.','Tenho dificuldade de sentir conexão com o bebê.','Me preocupo com como vou dar conta depois do nascimento.','Tenho conflitos com o(a) parceiro(a) ou a família relacionados à gestação.','Tenho pensamentos de me machucar ou de que seria melhor não estar aqui.'],
+  m_puerperio:['Sinto que não tenho tempo nem para tomar banho ou me alimentar com calma.','Fico irritada com facilidade com pessoas próximas.','Tenho medos intensos sobre a saúde do bebê.','Me sinto distante do bebê.','Sinto que não sou a mesma pessoa de antes.'],
+
+  /* ---------- Trauma ---------- */
+  t_violencia:['A pessoa me impede de trabalhar, estudar ou ter meu próprio dinheiro.','Já precisei de atendimento médico por causa de agressões.','A pessoa já me ameaçou com arma ou objeto.','Tenho medo de que a violência aumente.','Já tentei terminar a relação e fui impedido(a) ou ameaçado(a).'],
+  t_abuso:['Ela me compara com outras pessoas para me diminuir.','Ela controla minhas decisões, minhas roupas ou meu tempo.','Ela faz piadas ou comentários que me humilham na frente de outras pessoas.','Ela ameaça ir embora ou me abandonar para conseguir o que quer.','Me sinto mais seguro(a) quando ela não está por perto.'],
+  t_luto:['Sinto culpa por estar vivo(a) ou por não ter impedido o que aconteceu.','Tenho dificuldade de confiar no mundo ou nas pessoas desde a perda.','Tenho dificuldade de lembrar da pessoa sem pensar em como ela morreu.','Fico muito abalado(a) com notícias de acidentes, violência ou mortes.','Me isolei das pessoas desde a perda.'],
+  t_dissociacao:['Às vezes ouço falar de coisas que fiz e não me lembro de ter feito.','Me sinto como se estivesse no "piloto automático".','Encontro objetos que não me lembro de ter comprado ou guardado.','Tenho a sensação de que meu corpo não me pertence.','Essas experiências aparecem principalmente em momentos de estresse ou quando lembro de algo difícil.'],
+
+  /* ---------- Estresse e burnout ---------- */
+  b_cronico:['Sinto o coração acelerado ou falta de ar em situações do dia a dia.','Ranjo os dentes ou aperto a mandíbula.','Tenho dificuldade de me lembrar de coisas simples.','Uso comida, álcool ou celular para aliviar a tensão.','Me sinto sobrecarregado(a) com tarefas simples.'],
+  b_sobrecarga:['Sinto que não tenho tempo para mim.','Tenho dificuldade de pedir ajuda.','Sinto que minha vida está fora do meu controle.','Durmo mal por causa das preocupações.','Tenho dores no corpo sem causa aparente.'],
+  b_compaixao:['Sinto irritação com as pessoas que atendo.','Sinto que nada do que faço é suficiente para ajudar.','Sinto-me sozinho(a) com o peso do meu trabalho.','Tenho alterações de sono por causa do trabalho de cuidado.','Penso em mudar de profissão por causa do desgaste emocional.'],
+  b_exaustao:['Esqueço o que ia dizer no meio da frase.','Leio a mesma coisa várias vezes sem entender.','Sinto que minha criatividade diminuiu.','Fico irritado(a) com barulhos ou interrupções.','Mesmo nas férias ou no fim de semana, não me sinto descansado(a).'],
+  b_trabalho:['Tenho metas ou prazos que considero impossíveis de cumprir.','Me sinto tratado(a) de forma injusta no trabalho.','Levo trabalho para casa com frequência.','Sinto medo ou ansiedade ao ver mensagens do trabalho.','Já sofri humilhações ou cobranças excessivas no ambiente de trabalho.'],
+  b_equilibrio:['Me sinto culpado(a) quando tiro um tempo para mim.','Durmo menos do que gostaria por causa do trabalho.','Minha família reclama da minha ausência.','Penso no trabalho mesmo em momentos de lazer.','Tenho dificuldade de desligar o celular ou as notificações de trabalho.'],
+
+  /* ---------- Personalidade (concordância) ---------- */
+  p_borderline:['Já tive comportamentos impulsivos de risco quando estava muito mal.','Mudo de opinião sobre as pessoas de um extremo ao outro.','Tenho dificuldade de ficar sozinho(a) com meus pensamentos.','Me sinto rejeitado(a) com muita facilidade.','Já pensei em morrer em momentos de crise emocional.'],
+  p_narcisista:['Me incomoda quando outras pessoas recebem mais atenção do que eu.','Costumo achar que os outros não estão à minha altura.','Tenho dificuldade de admitir erros.','Espero que as pessoas façam o que eu quero sem questionar.','Fico com raiva quando não recebo o reconhecimento que acho que mereço.'],
+  p_dependente:['Concordo com as pessoas mesmo quando acho que estão erradas.','Me sinto incapaz de lidar sozinho(a) com problemas do dia a dia.','Preciso de muitas garantias antes de tomar uma decisão.','Me sinto perdido(a) quando a pessoa em quem me apoio não está disponível.','Tenho medo de ser deixado(a) para me cuidar sozinho(a).'],
+  p_evitativa:['Evito empregos ou cargos que exijam muito contato com pessoas.','Fico calado(a) em situações sociais por medo de dizer algo errado.','Sinto que as pessoas não gostariam de mim se me conhecessem melhor.','Prefiro ficar sozinho(a) a correr o risco de ser rejeitado(a).','Tenho poucos amigos próximos por medo de me aproximar.'],
+  p_antissocial:['Já fui suspenso(a), demitido(a) ou punido(a) por comportamentos agressivos ou desonestos.','Costumo culpar os outros pelos problemas que eu causo.','Tenho dificuldade de seguir regras que considero desnecessárias.','Já me envolvi em problemas com a polícia ou com a justiça.','Gosto de correr riscos, mesmo que possam prejudicar outras pessoas.'],
+  p_obsessiva:['Tenho dificuldade de relaxar enquanto há tarefas pendentes.','Refaço tarefas várias vezes até ficarem perfeitas.','Fico muito incomodado(a) quando as coisas não são feitas do jeito certo.','Tenho dificuldade de expressar afeto ou emoções.','Prefiro seguir regras e rotinas a improvisar.'],
+  p_instabilidade:['Minha autoestima muda conforme o meu humor.','Sinto um vazio quando as emoções passam.','Pequenas críticas me deixam abalado(a) por muito tempo.','Tenho dificuldade de entender por que reagi de certa forma.','As pessoas próximas dizem que é difícil prever minhas reações.'],
+  p_abandono:['Tenho ciúme intenso quando alguém importante dá atenção a outras pessoas.','Fico desconfiado(a) quando a pessoa amada está mais distante.','Já implorei para alguém não ir embora.','Aceito situações ruins para não ser deixado(a).','Tenho dificuldade de confiar que as pessoas vão ficar.'],
+
+  /* ---------- Neurodivergência ---------- */
+  n_tdah_adulto:['Mexo as mãos ou os pés ou me remexo na cadeira com frequência.','Levanto do lugar em situações em que se espera que eu fique sentado(a), como reuniões, aulas ou refeições.','Tenho dificuldade de fazer atividades de lazer de forma tranquila.','Me sinto "a mil por hora", como se estivesse movido(a) por um motor.','Termino as frases dos outros ou me intrometo em conversas e atividades.','Essas dificuldades atrapalham meu trabalho, meus estudos ou minhas relações.'],
+  n_tea_adulto:['Tenho rotinas ou rituais que preciso seguir para me sentir bem.','Percebo detalhes que outras pessoas não percebem.','Tenho dificuldade de entender as "regras não ditas" das situações sociais.','Prefiro conversar sobre temas do meu interesse a conversar sobre assuntos gerais.','Lugares cheios ou barulhentos me deixam muito cansado(a) ou sobrecarregado(a).'],
+  n_tea_infantil:['A criança alinha ou organiza objetos de forma repetida.','Ela usa a mão de outra pessoa como ferramenta para pegar o que quer.','Ela tem interesses muito intensos e restritos.','Ela tem dificuldade de compartilhar interesses ou alegrias com outras pessoas.','Ela parece não perceber quando outras crianças querem brincar com ela.'],
+  n_atencao:['Tenho dificuldade de manter a atenção em reuniões ou aulas.','Evito tarefas que exigem esforço mental prolongado.','Me distraio com meus próprios pensamentos.','Esqueço compromissos ou prazos.','Essas dificuldades estão presentes há muito tempo, desde a infância ou adolescência.'],
+  n_impulsividade:['Gasto dinheiro sem planejar e depois me arrependo.','Interrompo atividades para começar outras de repente.','Falo coisas que magoam as pessoas sem pensar.','Tenho dificuldade de esperar por recompensas.','Me envolvo em discussões por impulso.'],
+  n_hiperatividade:['Falo rápido ou muito, mesmo quando percebo que devia parar.','Fico impaciente em filas ou na espera.','Tenho dificuldade de assistir a um filme ou a uma aula até o fim.','Faço várias coisas ao mesmo tempo.','As pessoas comentam que sou agitado(a).'],
+  n_executivas:['Tenho dificuldade de priorizar o que é mais importante.','Perco a noção do tempo quando estou fazendo algo.','Tenho dificuldade de terminar o que começo.','Preciso de lembretes externos para dar conta da rotina.','Fico paralisado(a) diante de tarefas grandes.'],
+  n_social:['Prefiro interagir por mensagem a pessoalmente.','Tenho dificuldade de perceber quando alguém está entediado ou incomodado com a conversa.','Não sei bem como me aproximar de pessoas novas.','Ensaiar conversas antes de acontecerem me ajuda a me sentir mais seguro(a).','Me sinto mais à vontade com uma pessoa de cada vez do que em grupo.'],
+
+  /* ---------- Relacionamentos ---------- */
+  r_dependencia:['Tenho dificuldade de tomar decisões sem a opinião da outra pessoa.','Mudo meus planos para estar com ela.','Sinto que perdi minha própria identidade no relacionamento.','Tenho muito medo de ficar sozinho(a).','Já voltei para relacionamentos que me faziam mal.'],
+  r_ciume:['Fico incomodado(a) quando ele(a) conversa com outras pessoas.','Tenho dificuldade de confiar mesmo quando não há motivo.','Fico remoendo situações do passado do(a) parceiro(a).','Me comparo com pessoas que ele(a) conhece.','O ciúme já me fez agir de forma de que me arrependi.'],
+  r_rejeicao:['Fico muito abalado(a) quando não sou convidado(a) para algo.','Evito pedir ajuda para não ser recusado(a).','Tenho dificuldade de dizer o que penso.','Sinto que preciso ser perfeito(a) para ser aceito(a).','Sinto que as pessoas vão se afastar se me conhecerem de verdade.'],
+  r_autoestima:['Tenho dificuldade de defender minhas ideias.','Acho que não sou interessante para as outras pessoas.','Desisto de objetivos porque acho que não sou capaz.','Me sinto culpado(a) quando recebo atenção.','Preciso da aprovação dos outros para me sentir bem comigo.'],
+  r_inseguranca:['Peço desculpas com frequência, mesmo sem ter feito nada errado.','Tenho dificuldade de lidar com críticas.','Penso muito antes de falar para não errar.','Fico ansioso(a) quando preciso me posicionar.','Sinto que os outros sabem mais do que eu.'],
+  r_limites:['Tenho dificuldade de recusar favores, mesmo quando estou sobrecarregado(a).','Me sinto responsável pelas emoções dos outros.','Evito conflitos a qualquer custo.','Me sinto usado(a) nas relações.','Tenho dificuldade de proteger meu tempo de descanso.'],
+  r_regulacao:['Tenho dificuldade de me acalmar depois de uma discussão.','Tomo decisões importantes quando estou muito emocionado(a).','Sinto as emoções de forma muito intensa.','Tenho dificuldade de expressar o que sinto com palavras.','Me sinto sobrecarregado(a) pelas minhas emoções.'],
+  r_comunicacao:['Sinto que preciso adivinhar o que o(a) parceiro(a) sente.','Temos dificuldade de conversar sobre dinheiro, filhos ou intimidade.','As discussões terminam sem que nenhum dos dois se sinta ouvido.','Um de nós costuma levantar a voz durante as discussões.','Evitamos conversas importantes para não brigar.'],
+  r_abusivo:['Ele(a) já quebrou objetos ou bateu em coisas durante uma discussão.','Ele(a) mexe no meu celular ou nas minhas redes sem permissão.','Ele(a) me pressiona a fazer coisas que não quero.','Tenho medo de contar a amigos ou familiares o que acontece na relação.','Ele(a) ameaça se machucar se eu terminar a relação.'],
+  r_codependencia:['Sinto que preciso controlar tudo para que nada dê errado.','Tenho dificuldade de dizer o que sinto e o que preciso.','Me sinto culpado(a) quando penso em mim.','Assumo tarefas e responsabilidades da outra pessoa.','Minha autoestima depende de ser útil para alguém.'],
+
+  /* ---------- Outros ---------- */
+  o_toc:['Evito tocar em objetos ou lugares por medo de contaminação.','Preciso de garantias de outras pessoas para me acalmar.','Tenho dificuldade de jogar coisas fora, mesmo sem utilidade.','Reconheço que esses pensamentos ou rituais são excessivos, mas não consigo parar.','Evito situações que disparam meus pensamentos ou rituais.'],
+  o_alcool:['Bebo para aliviar tristeza, ansiedade ou estresse.','Já tive "apagões" e não lembrei do que aconteceu enquanto bebia.','Pessoas próximas já se preocuparam com o quanto eu bebo.','Escondo ou minimizo o quanto bebo.','Bebo sozinho(a) com frequência.'],
+  o_alimentar:['Evito grupos inteiros de alimentos por medo de engordar.','Conto calorias ou me peso várias vezes ao dia.','Sinto culpa intensa depois de comer.','Escondo comida ou como escondido(a).','Pessoas próximas se preocupam com a minha alimentação ou o meu peso.'],
+  o_compulsao:['Como mais rápido do que o normal durante os episódios.','Penso em comida grande parte do dia.','Os episódios acontecem pelo menos uma vez por semana.','Fico angustiado(a) com a forma como como.','Tento compensar os episódios com jejum, exercício excessivo ou vômito.'],
+  o_sono:['Fico na cama acordado(a) pensando em problemas.','Durmo menos de 6 horas na maioria das noites.','Tomo remédio ou álcool para conseguir dormir.','Ronco alto ou alguém já percebeu que paro de respirar durante o sono.','Essas dificuldades acontecem pelo menos três noites por semana há três meses ou mais.'],
+  o_luto:['Tenho dificuldade de sentir prazer desde a perda.','Me sinto sozinho(a), mesmo com pessoas por perto.','Evito falar sobre a pessoa que perdi.','Sinto que não consigo me reconectar com outras pessoas.','Penso que gostaria de morrer para estar com a pessoa que perdi.'],
+  o_substancias:['Uso substâncias para aliviar tristeza, ansiedade ou estresse.','Preciso usar mais do que antes para sentir o mesmo efeito.','Escondo o uso de pessoas próximas.','Já me arrisquei para conseguir a substância.','Pessoas próximas já se preocuparam com o meu uso.']
+};
+
+
 function A(id, d){
   const opts = d.scale === 'agree' ? AGREE : d.scale === 'yesno' ? YN : FREQ;
-  const max = d.items.length * (opts.length - 1), q = max / 4;
+  const allItems = d.items.concat(EXTRA[id] || []);
+  const build = n => {
+  const max = n * (opts.length - 1), q = max / 4;
   const w = d.scale === 'agree' ? 'traços' : 'sinais';
   const W = w[0].toUpperCase() + w.slice(1);
   const th = d.theme;
-  const levels = d.levels || [
+  if (d.levels) { const L = d.levels.map(l => ({...l})); L[L.length-1].max = max; return L; }
+  return [
     {max:Math.floor(q), label:`Poucos ${w}`, tone:0, text:`As respostas mostram poucos ${w} ${th} neste momento.`, care:['Seguir observando como você se sente e manter o que já tem funcionado.'].concat(d.tips.slice(0,1))},
     {max:Math.floor(2*q), label:`${W} leves`, tone:1, text:`Aparecem alguns ${w} ${th}. Vale observar em que situações eles surgem e conversar sobre isso nas sessões.`, care:d.tips},
     {max:Math.floor(3*q), label:`${W} moderados`, tone:2, text:`Os ${w} ${th} aparecem com frequência e podem estar interferindo na rotina, nas relações ou no bem-estar. Vale aprofundar a avaliação com o(a) profissional.`, care:d.tips.concat(['Aprofundar este tema nas sessões com o(a) profissional.'])},
     {max:max, label:d.scale === 'agree' ? 'Traços marcantes' : 'Sinais elevados', tone:3, text:`Os ${w} ${th} aparecem de forma intensa. É importante dar prioridade a esse cuidado, com acompanhamento profissional próximo.`, care:d.tips.concat(['Dar prioridade a esse cuidado, com acompanhamento profissional próximo.'])}
   ];
+  };
+  const levels = build(allItems.length);
   P.scales[id] = {
     title:d.t, code:'Rastreio Psique', cats:d.cats, icon:d.icon, kind:'autoral', topics:d.topics || [],
-    minutes:Math.max(2, Math.round(d.items.length * 0.3)),
+    minutes:Math.max(2, Math.round(allItems.length * 0.3)),
     about:d.edu + NOTE, edu:d.edu,
     period:d.period || (d.scale === 'agree' ? 'Quanto cada frase descreve você, na maior parte da sua vida?' : 'Pensando nas últimas semanas, com que frequência isto acontece com você?'),
-    options:opts, items:d.items, levels, resp:d.resp, noFeedback:d.noFeedback, safety:d.safety, safetyMin:d.safetyMin ?? 2,
+    options:opts, items:allItems, levels, levelsFor:build, nBase:d.items.length, resp:d.resp, noFeedback:d.noFeedback, safety:d.safety, safetyMin:d.safetyMin ?? 2,
     flags:d.flag ? (v => d.flag.filter(f => v[f.i] >= f.min).map(f => ({risk:!!f.risk, pro:f.pro}))) : null,
     ref:REF
   };
@@ -263,7 +353,7 @@ A('n_tdah_adulto', {t:'Rastreio de TDAH em Adultos', cats:['neu'], icon:'focus',
   period:'Pensando nos últimos 6 meses, com que frequência isto acontece com você?',
   items:['Cometo erros por falta de atenção a detalhes no trabalho, nos estudos ou nas tarefas do dia a dia.','Tenho dificuldade de manter a atenção em leituras longas, reuniões ou conversas.','Parece que não estou escutando quando falam diretamente comigo.','Começo tarefas e perco o foco antes de terminar.','Tenho dificuldade de organizar tarefas, prazos e materiais.','Evito ou adio tarefas que exigem esforço mental prolongado.','Perco objetos importantes, como chaves, carteira, celular ou documentos.','Me distraio facilmente com estímulos ou pensamentos sem relação com o que estou fazendo.','Esqueço compromissos, contas ou obrigações do dia a dia.','Sinto inquietação ou dificuldade de ficar parado(a) por muito tempo.','Falo demais, interrompo as pessoas ou respondo antes de terminarem a pergunta.','Tenho dificuldade de esperar minha vez, em filas ou em conversas.'],
   tips:['Investigar com o paciente se as dificuldades já existiam antes dos 12 anos, um critério essencial para a hipótese.','Usar apoios externos: agenda, alarmes, listas e divisão de tarefas em etapas pequenas.','Avaliar sono, ansiedade e humor, que também afetam a atenção.']});
-P.scales.n_tdah_adulto.dims = [{name:'Desatenção', items:[0,1,2,3,4,5,6,7,8]},{name:'Hiperatividade e impulsividade', items:[9,10,11]}];
+P.scales.n_tdah_adulto.dims = [{name:'Desatenção', items:[0,1,2,3,4,5,6,7,8]},{name:'Hiperatividade e impulsividade', items:[9,10,11,12,13,14,15,16]}];
 
 A('n_tea_adulto', {t:'Rastreio de Traços do Espectro Autista (Adultos)', cats:['neu'], icon:'focus', scale:'agree', topics:['Autismo (TEA)'], theme:'do espectro autista',
   edu:'O Transtorno do Espectro Autista (TEA) envolve diferenças na comunicação e na interação social e padrões restritos ou repetitivos de comportamento e interesses, incluindo sensibilidade sensorial. Muitos adultos, especialmente mulheres, recebem o diagnóstico tardiamente.',
