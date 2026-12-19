@@ -34,6 +34,7 @@ const ICONS = {
   cup:'<path d="M7 4h10l-1 8a4 4 0 0 1-8 0L7 4Z"/><path d="M12 16v4M9 20h6"/>',
   search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   back:'<path d="M15 6l-6 6 6 6"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   trash:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>',
   wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z"/>'
 };
@@ -283,6 +284,11 @@ function viewHome(){
     </div>
   </section>
   <section class="stack">
+    <div class="section-head"><h2>Protocolos de investigação</h2><span class="pill line">${Object.keys(PROTO).length} temas</span></div>
+    <p class="small muted">Roteiro em 4 etapas para cada tema: entrevista clínica, rastreio, investigação aprofundada e encaminhamento.</p>
+    <div class="chips">${Object.keys(PROTO).map(t => `<button class="chip" data-proto="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  </section>
+  <section class="stack">
     <div class="section-head"><h2>Biblioteca de rastreios</h2>
       <div class="stats"><span class="pill line">${ORDER.length} instrumentos</span><span class="pill">${nVal} escalas validadas</span><span class="pill gold">${ORDER.length - nVal} rastreios Psique</span></div>
     </div>
@@ -355,10 +361,50 @@ function viewTool(){
     <p class="eyebrow">Repertório do tema</p>
     <h3>Outros instrumentos para investigar ${rel.temas.length === 1 ? esc(rel.temas[0].toLowerCase()) : 'estes temas'}</h3>
     <div class="topics">${rel.temas.map(t => `<span class="pill line">${esc(t)}</span>`).join('')}</div>
+    <div class="btn-row">${protoBtns(rel.temas)}</div>
     <div class="list">${rel.ids.map(x => { const r = SCALES[x]; return `<button class="row" data-tool="${x}"><span class="emo" style="font-size:22px">${EMOJI[x] || ''}</span><span class="grow"><span class="t" style="display:block">${esc(r.title.replace(/^Rastreio (de |do |da )?/,''))}</span><span class="small muted">${r.kind === 'validado' ? esc(r.code) + ' · escala validada' : 'Rastreio Psique'} · ${r.items.length} perguntas</span></span></button>`; }).join('')}</div>
   </section>` : ''; })()}
   <p class="small muted">${s.ref}</p>`;
 }
+
+const PROTO = (window.PSI && window.PSI.protocolos) || {};
+const ETAPA = (n, t, body) => `<section class="card stack proto-step"><p class="eyebrow">Etapa ${n}</p><h3>${t}</h3>${body}</section>`;
+const ul = arr => `<ul class="proto-list">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+function viewProtocol(){
+  const tema = S.tema, p = PROTO[tema];
+  if (!p) return viewHome();
+  const ids = (TEMAS[tema] || []).filter(x => SCALES[x] && !SCALES[x].hidden);
+  return `${topbar('home')}
+  <button class="back no-print" data-go="home">${icon('back',16)} Voltar</button>
+  <section class="card stack">
+    <p class="eyebrow">Protocolo de investigação</p>
+    <h2>${esc(tema)}</h2>
+    <p>${esc(p.objetivo)}</p>
+    <p class="small muted">Roteiro de apoio ao raciocínio clínico em 4 etapas. Não substitui o julgamento profissional e não realiza diagnóstico: a hipótese se constrói pela integração da entrevista, dos rastreios, da história e da observação.</p>
+  </section>
+  ${ETAPA(1, 'Entrevista clínica', `<p class="small muted">Perguntas norteadoras. Adapte a linguagem e a ordem ao paciente.</p>
+    ${p.entrevista.map(b => `<div class="stack" style="gap:6px"><p class="t"><strong>${esc(b.bloco)}</strong></p>${ul(b.perguntas)}</div>`).join('')}`)}
+  ${ETAPA(2, 'Rastreio', `${ids.length ? `<p class="small muted">Instrumentos disponíveis no app para este tema.<span class="no-print"> Toque para aplicar.</span></p>
+    <div class="list no-print">${ids.map(x => { const r = SCALES[x]; return `<button class="row" data-tool="${x}"><span class="emo" style="font-size:22px">${EMOJI[x] || ''}</span><span class="grow"><span class="t" style="display:block">${esc(r.title.replace(/^Rastreio (de |do |da )?/,''))}</span><span class="small muted">${r.kind === 'validado' ? esc(r.code) + ' · escala validada' : 'Rastreio Psique (não validado)'} · ${r.items.length} perguntas</span></span></button>`; }).join('')}</div>
+    <ul class="proto-list print-only">${ids.map(x => `<li>${esc(SCALES[x].kind === 'validado' ? SCALES[x].code : SCALES[x].title)}${SCALES[x].kind === 'validado' ? ' (escala validada)' : ' (Rastreio Psique, não validado)'}</li>`).join('')}</ul>` : ''}
+    ${p.externos.length ? `<p class="t" style="margin-top:6px"><strong>Instrumentos de referência externos</strong></p>
+    <p class="small muted">Não estão no app. Citados como referência: verifique as condições de uso, a licença e a formação exigida antes de aplicar.</p>
+    <ul class="proto-list">${p.externos.map(e => `<li><strong>${esc(e.nome)}</strong><br><span class="small muted">${esc(e.nota)}</span></li>`).join('')}</ul>` : ''}`)}
+  ${ETAPA(3, 'Investigação aprofundada', `${ul(p.aprofundada)}
+    <p class="t" style="margin-top:6px"><strong>Diagnóstico diferencial</strong></p>
+    <div class="stack" style="gap:8px">${p.diferencial.map(d => `<div class="proto-dif"><strong>${esc(d.quadro)}</strong><span class="small">${esc(d.pista)}</span></div>`).join('')}</div>`)}
+  ${ETAPA(4, 'Encaminhamento e integração', `<p class="t"><strong>Quando encaminhar</strong></p>${ul(p.encaminhamento.quando)}
+    <p class="t"><strong>Para quem</strong></p>${ul(p.encaminhamento.para)}
+    <p class="small muted">Integre os achados das etapas anteriores na hipótese e na carta de encaminhamento (disponível na ficha de cada instrumento aplicado).</p>`)}
+  <section class="card stack">
+    <p class="eyebrow">Anotações da entrevista</p>
+    <textarea class="input obs no-print" id="obs" rows="5" placeholder="Registre aqui o que observou durante a investigação (não fica salvo; entra no PDF)"></textarea>
+    <div class="obs-print small" id="obsp"></div>
+  </section>
+  <div class="btn-row no-print"><button class="btn primary" id="pdf">Baixar PDF</button></div>
+  <p class="small muted">Protocolo elaborado como roteiro clínico de apoio, com base nos critérios do DSM-5-TR e da CID-11. Instrumentos de rastreio não são testes psicológicos (Res. CFP 31/2022).</p>`;
+}
+const protoBtns = temas => temas.filter(t => PROTO[t]).map(t => `<button class="btn soft" data-proto="${esc(t)}">${icon('list',16)} Protocolo: ${esc(t)}</button>`).join('');
 
 function linkOut(ctx){
   const url = baseUrl() + '?a=' + enc(ctx);
@@ -666,7 +712,7 @@ async function loadAccount(){
   sub = a || null;
   pro = p ? {name:p.nome || '', crp:p.crp || '', wa:p.whatsapp || '', bloqueado:!!p.bloqueado} : {name:'', crp:'', wa:''};
 }
-const PRO_VIEWS = ['home','results','tool','profile','report'];
+const PRO_VIEWS = ['home','results','tool','profile','report','protocol'];
 function gate(){
   if (!LIVE || !PRO_VIEWS.includes(S.view)) return null;
   if (!user) return 'login';
@@ -677,7 +723,7 @@ function gate(){
 }
 
 /* ---------- Render ---------- */
-const VIEWS = {blocked:viewBlocked, login:viewLogin, noAccess:viewNoAccess, newPass:viewNewPass, home:viewHome, results:viewResults, tool:viewTool, profile:viewProfile, report:viewReport, pIntro:viewPatientIntro, pQ:viewQuestion, pDone:viewPatientDone};
+const VIEWS = {blocked:viewBlocked, login:viewLogin, noAccess:viewNoAccess, newPass:viewNewPass, home:viewHome, results:viewResults, tool:viewTool, profile:viewProfile, report:viewReport, protocol:viewProtocol, pIntro:viewPatientIntro, pQ:viewQuestion, pDone:viewPatientDone};
 function render(){
   const g = gate();
   if (g) S = {view:g, mode:S.mode, email:S.email, msg:S.msg, need:g === 'profile'};
@@ -700,6 +746,7 @@ function bindCards(root){
 function bind(){
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   bindCards(document);
+  document.querySelectorAll('[data-proto]').forEach(b => b.onclick = () => go('protocol', {tema:b.dataset.proto}));
   document.querySelectorAll('[data-result]').forEach(b => b.onclick = () => go('report', {r:results.find(r => r.id === b.dataset.result)}));
   // excluir resultados (ficam só neste aparelho; não dá para desfazer)
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
