@@ -73,7 +73,7 @@ const EMOJI = {
   p_borderline:'🌊', p_narcisista:'👑', p_dependente:'🔗', p_evitativa:'🐚', p_antissocial:'🚧', p_obsessiva:'📐', p_instabilidade:'🌪️', p_abandono:'🚪',
   n_tea_adulto:'🧩', n_tea_infantil:'🪀', n_atencao:'🔍', n_impulsividade:'⚡', n_hiperatividade:'🏃', n_executivas:'🗂️', n_social:'💬',
   r_dependencia:'🪢', r_ciume:'👀', r_rejeicao:'🥺', r_autoestima:'🌻', r_inseguranca:'🫥', r_limites:'✋', r_regulacao:'🎚️', r_comunicacao:'🗣️', r_abusivo:'⚠️', r_codependencia:'🤝',
-  o_toc:'🔁', n_tdah_adulto:'🎯', o_alcool:'🍷', o_alimentar:'🍽️', o_compulsao:'🍫', o_sono:'😴', o_luto:'🕊️', o_substancias:'💊'
+  o_toc:'🔁', n_tdah_adulto:'🎯', o_alcool:'🍷', o_alimentar:'🍽️', phq4:'⏱️', phqestresse:'🧭', phqalcool:'🥂', phqalimentar:'🥄', o_compulsao:'🍫', o_sono:'😴', o_luto:'🕊️', o_substancias:'💊'
 };
 const icoHTML = id => EMOJI[id] ? `<span class="emo" aria-hidden="true">${EMOJI[id]}</span>` : icon(catIcon(SCALES[id]));
 const REFER = {
@@ -90,7 +90,7 @@ const REFER = {
 const REFER_ID = {
   audit:'CAPS AD ou psiquiatria com experiência em dependência química', o_substancias:'CAPS AD ou psiquiatria com experiência em dependência química',
   scoff:'Equipe multiprofissional em transtornos alimentares (psiquiatria e nutrição)', o_compulsao:'Equipe multiprofissional em transtornos alimentares (psiquiatria e nutrição)',
-  o_sono:'Medicina do sono ou psiquiatria', n_tdah_adulto:'Psiquiatria e avaliação neuropsicológica', o_alcool:'CAPS AD ou psiquiatria com experiência em dependência química', o_alimentar:'Equipe multiprofissional em transtornos alimentares (psiquiatria, nutrição e clínica médica)', phq15:'Clínica médica, para investigar causas físicas, e psiquiatria', a_saude:'Clínica médica de referência e psiquiatria',
+  o_sono:'Medicina do sono ou psiquiatria', phqalcool:'CAPS AD ou psiquiatria com experiência em dependência química', phqalimentar:'Equipe multiprofissional em transtornos alimentares (psiquiatria, nutrição e clínica médica)', phq4:'Aplicar os instrumentos completos (GAD-7 e PHQ-9) e, se confirmado, psiquiatria e psicoterapia', n_tdah_adulto:'Psiquiatria e avaliação neuropsicológica', o_alcool:'CAPS AD ou psiquiatria com experiência em dependência química', o_alimentar:'Equipe multiprofissional em transtornos alimentares (psiquiatria, nutrição e clínica médica)', phq15:'Clínica médica, para investigar causas físicas, e psiquiatria', a_saude:'Clínica médica de referência e psiquiatria',
   snap:'Neuropediatria ou psiquiatria infantil, com avaliação neuropsicológica', n_tea_infantil:'Neuropediatria ou psiquiatria infantil, com equipe multiprofissional',
   n_tea_adulto:'Psiquiatria e avaliação neuropsicológica com experiência em TEA no adulto',
   t_violencia:'Rede de proteção (CRAM, CREAS ou Delegacia da Mulher) e psicoterapia especializada em trauma', r_abusivo:'Rede de proteção (CRAM ou CREAS) e psicoterapia',
@@ -112,7 +112,11 @@ const CRITERIO = {
   audit:'Soma dos 10 itens (0 a 40). Zonas de risco da OMS: 0–7 baixo risco, 8–15 uso de risco, 16–19 uso nocivo, 20–40 provável dependência.',
   epds:'Soma dos 10 itens (0 a 30), com pontuação invertida nos itens 3 e 5 a 10. Corte: 10 ou mais, possível depressão; 13 ou mais, provável depressão. O item 10 é item crítico quando diferente de zero.',
   asrs:'Número de itens da Parte A acima do limiar (itens 1 a 3 a partir de "algumas vezes"; itens 4 a 6 a partir de "frequentemente"). Quatro ou mais: sugestivo de TDAH.',
-  scoff:'Número de respostas "sim" (0 a 5). Duas ou mais: sugestivo de transtorno alimentar.'
+  scoff:'Número de respostas "sim" (0 a 5). Duas ou mais: sugestivo de transtorno alimentar.',
+  phq4:'Soma dos 4 itens (0 a 3 cada; total 0 a 12). Faixas de Kroenke et al. (2009): 0–2 normal, 3–5 leve, 6–8 moderado, 9–12 grave. Subescalas: ansiedade (itens 1 e 2, GAD-2) e depressão (itens 3 e 4, PHQ-2) positivas com 3 ou mais.',
+  phqestresse:'Soma dos 10 itens (0 a 2 cada; total 0 a 20). A escala não tem pontos de corte oficiais: interpretar pelos itens assinalados como "incomodou muito".',
+  phqalcool:'Algoritmo do PHQ: indicativo de uso abusivo quando a pessoa consome álcool e relata uma ou mais das cinco situações de prejuízo repetidas nos últimos 6 meses.',
+  phqalimentar:'Algoritmo do PHQ: bulimia nervosa quando os itens 1, 2 e 3 são "sim" e há comportamentos compensatórios com frequência de duas vezes por semana (item 8); transtorno de compulsão alimentar quando os itens 1, 2 e 3 são "sim" sem essa frequência de compensação.'
 };
 const ITEMCUT = {snap:2, pcl5:2, itq:2, asrs:[2,2,2,3,3,3]};
 function criterioDe(id){
@@ -145,6 +149,31 @@ function indicadores(id, a){
 }
 const MODAL = {link:'Por link (respondido pelo paciente no próprio aparelho)', sessao:'Em sessão (aplicado com o profissional)', demo:'Demonstração'};
 const fmtHora = t => new Date(t).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+const TEMAS = {
+  'Depressão e humor':['phq9','phq4','dass21','epds','h_distimia','h_sazonal','h_desesperanca','h_oscilacoes','h_bipolar','asq'],
+  'Ansiedade':['gad7','phq4','dass21','phqpanic','a_social','a_fobia','a_separacao','a_saude','a_desempenho'],
+  'Pânico':['phqpanic','gad7','dass21','phq4'],
+  'Risco de suicídio':['asq','phq9','h_desesperanca','m_puerperio'],
+  'Estresse e burnout':['dass21','phqestresse','burnout','b_cronico','b_sobrecarga','b_compaixao','b_exaustao','b_trabalho','b_equilibrio','m_burnout'],
+  'Trauma e TEPT':['pcl5','pcptsd5','itq','ace','phqestresse','t_violencia','t_abuso','t_luto','t_dissociacao'],
+  'Luto':['o_luto','t_luto'],
+  'TDAH e funções executivas':['snap','asrs','n_tdah_adulto','n_atencao','n_impulsividade','n_hiperatividade','n_executivas'],
+  'Autismo (TEA)':['n_tea_adulto','n_tea_infantil','n_social'],
+  'Saúde materna e puerpério':['epds','m_ansiedade','m_blues','m_sobrecarga','m_burnout','m_adaptacao','m_culpa','m_vinculo','m_gestacao','m_puerperio'],
+  'Personalidade e regulação emocional':['p_borderline','p_narcisista','p_dependente','p_evitativa','p_antissocial','p_obsessiva','p_instabilidade','p_abandono','r_regulacao','h_oscilacoes'],
+  'Relacionamentos e autoestima':['r_dependencia','r_ciume','r_rejeicao','r_autoestima','r_inseguranca','r_limites','r_comunicacao','r_abusivo','r_codependencia','p_abandono','t_abuso'],
+  'Álcool e substâncias':['phqalcool','audit','o_alcool','o_substancias'],
+  'Alimentação':['phqalimentar','scoff','o_alimentar','o_compulsao'],
+  'TOC':['o_toc','p_obsessiva'],
+  'Sono':['o_sono','phq9'],
+  'Somatização e saúde':['phq15','a_saude','phqestresse']
+};
+function relacionados(id){
+  const temas = Object.entries(TEMAS).filter(([,ids]) => ids.includes(id));
+  const vistos = new Set([id]); const out = [];
+  temas.forEach(([nome, ids]) => ids.forEach(x => { if (!vistos.has(x) && SCALES[x] && !SCALES[x].hidden) { vistos.add(x); out.push(x); } }));
+  return {temas:temas.map(t => t[0]), ids:out};
+}
 const referFor = id => REFER_ID[id] || REFER[SCALES[id].cats[0]] || 'Psiquiatria';
 const hypothesis = s => (s.topics && s.topics.length ? s.topics.join('; ') : s.title.replace(/^Rastreio (de |do |da )?/,''));
 
@@ -187,9 +216,7 @@ const sb = LIVE ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey)
 let user = null, sub = null;
 const ativa = a => !!a && a.status !== 'reembolsada' && (!a.expira_em || new Date(a.expira_em) > new Date());
 let pro = LIVE ? {name:'', crp:'', wa:''} : (store.get('pro', null) || DEMO_PRO);
-const VALIDADE_MS = 30 * 24 * 60 * 60 * 1000;
-let results = (store.get('results', null) || EXAMPLES).filter(r => SCALES[r.s] && (r.ex || Date.now() - (r.salvo || r.t) < VALIDADE_MS));
-store.set('results', results);
+let results = (store.get('results', null) || EXAMPLES).filter(r => SCALES[r.s]);
 let S = {view:'home'};
 let lib = {cat:'all', q:''};
 let patient = null;
@@ -281,7 +308,7 @@ function resultList(list, comExcluir){
 function viewResults(){
   return `${topbar('results')}
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-    <div class="stack"><h2>Resultados recebidos</h2><p class="muted small">Ficam salvos apenas neste aparelho e são apagados automaticamente após 30 dias. Baixe o PDF dos que precisar guardar.</p></div>
+    <div class="stack"><h2>Resultados recebidos</h2><p class="muted small">Ficam salvos apenas neste aparelho até você excluir. Exclua quando julgar necessário.</p></div>
     ${results.length ? `<button class="btn danger" id="delall">${icon('trash',16)} Excluir todos</button>` : ''}
   </div>
   ${resultList(results.slice().sort((a,b) => b.t-a.t), true)}`;
@@ -317,6 +344,12 @@ function viewTool(){
     <label class="f" for="pname2">${s.resp && /criança/i.test(s.resp) ? 'Nome da criança' : 'Nome do paciente'}<input class="input" id="pname2" placeholder="Ex.: Maria S. ou M.S." autocomplete="off"></label>
     <button class="btn primary block" id="applynow">Começar aplicação</button>
   </section>
+  ${(() => { const rel = relacionados(id); return rel.ids.length ? `<section class="card stack">
+    <p class="eyebrow">Repertório do tema</p>
+    <h3>Outros instrumentos para investigar ${rel.temas.length === 1 ? esc(rel.temas[0].toLowerCase()) : 'estes temas'}</h3>
+    <div class="topics">${rel.temas.map(t => `<span class="pill line">${esc(t)}</span>`).join('')}</div>
+    <div class="list">${rel.ids.map(x => { const r = SCALES[x]; return `<button class="row" data-tool="${x}"><span class="emo" style="font-size:22px">${EMOJI[x] || ''}</span><span class="grow"><span class="t" style="display:block">${esc(r.title.replace(/^Rastreio (de |do |da )?/,''))}</span><span class="small muted">${r.kind === 'validado' ? esc(r.code) + ' · escala validada' : 'Rastreio Psique'} · ${r.items.length} perguntas</span></span></button>`; }).join('')}</div>
+  </section>` : ''; })()}
   <p class="small muted">${s.ref}</p>`;
 }
 

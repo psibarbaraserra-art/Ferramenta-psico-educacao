@@ -97,6 +97,98 @@ S.phqpanic = {
   ref:'Spitzer, Kroenke & Williams (1999). Patient Health Questionnaire (PHQ), módulo de pânico. Critério: quatro perguntas centrais positivas e quatro ou mais sintomas. Segundo phqscreeners.com, não é necessária permissão para reproduzir, traduzir, exibir ou distribuir.'
 };
 
+S.phq4 = {
+  title:'Rastreio Ultrabreve de Ansiedade e Depressão', code:'PHQ-4', cats:['hum','ans'], icon:'rain', minutes:1, kind:'validado',
+  topics:['Ansiedade generalizada','Depressão maior','Triagem inicial'],
+  about:'Quatro perguntas que combinam o PHQ-2 (depressão) e o GAD-2 (ansiedade). Útil como triagem inicial rápida, para decidir se vale aplicar o PHQ-9 ou o GAD-7 completos.',
+  edu:'Ansiedade e depressão são as queixas mais comuns em saúde mental e frequentemente aparecem juntas. Uma triagem rápida ajuda a identificar quando é preciso investigar com mais detalhes.',
+  period:'Nas últimas 2 semanas, com que frequência você foi incomodado(a) por:', options:FREQ4,
+  items:['Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)','Não ser capaz de impedir ou de controlar as preocupações','Pouco interesse ou pouco prazer em fazer as coisas','Se sentir para baixo, deprimido(a) ou sem perspectiva'],
+  compute(v){
+    const ans = v[0] + v[1], dep = v[2] + v[3], total = ans + dep;
+    const dims = [{name:'Ansiedade (GAD-2)', v:ans, m:6, label:ans >= 3 ? 'Positivo (3 ou mais)' : 'Abaixo do corte', tone:ans >= 3 ? 2 : 0},
+                  {name:'Depressão (PHQ-2)', v:dep, m:6, label:dep >= 3 ? 'Positivo (3 ou mais)' : 'Abaixo do corte', tone:dep >= 3 ? 2 : 0}];
+    const k = total <= 2 ? 0 : total <= 5 ? 1 : total <= 8 ? 2 : 3;
+    const L = [['Sofrimento mínimo','As respostas indicam pouco sofrimento psicológico nas últimas duas semanas.'],
+               ['Sofrimento leve','Há alguns sinais de ansiedade ou desânimo. Vale observar e, se persistirem, aprofundar.'],
+               ['Sofrimento moderado','Os sinais aparecem com frequência. Recomenda-se aplicar o instrumento completo (GAD-7 e/ou PHQ-9).'],
+               ['Sofrimento grave','Os sinais estão intensos. Aplicar os instrumentos completos e aprofundar a avaliação com prioridade.']];
+    const care = k === 0 ? ['Seguir observando como o paciente se sente.'] : ['Aplicar o GAD-7 se a subescala de ansiedade for positiva.','Aplicar o PHQ-9 se a subescala de depressão for positiva.'];
+    return {total, max:12, unit:'pontos', dims, level:{label:L[k][0], tone:k, text:L[k][1], care}};
+  },
+  levels:[{max:2,label:'Sofrimento mínimo',tone:0,text:'',care:[]},{max:5,label:'Sofrimento leve',tone:1,text:'',care:[]},{max:8,label:'Sofrimento moderado',tone:2,text:'',care:[]},{max:12,label:'Sofrimento grave',tone:3,text:'',care:[]}],
+  ref:'Kroenke, Spitzer, Williams & Löwe (2009). An ultra-brief screening scale for anxiety and depression: the PHQ-4. Psychosomatics, 50, 613-621. Segundo phqscreeners.com, não é necessária permissão para reproduzir, traduzir, exibir ou distribuir os instrumentos PHQ. Tradução de trabalho.'
+};
+
+S.phqestresse = {
+  title:'Rastreio de Fontes de Estresse Psicossocial', code:'PHQ · Escala de Estresse', cats:['bur'], icon:'flame', minutes:2, kind:'validado',
+  topics:['Estresse crônico','Estresse e tensão emocional','Sobrecarga emocional'],
+  about:'Dez itens do Patient Health Questionnaire sobre fontes de estresse nas últimas quatro semanas: saúde, aparência, vida sexual, relacionamento, cuidado de familiares, trabalho, finanças, falta de apoio, eventos recentes e lembranças traumáticas.',
+  edu:'Identificar de onde vem o estresse ajuda a planejar o cuidado. Muitas vezes o sofrimento não vem de uma única causa, mas do acúmulo de várias fontes ao mesmo tempo.',
+  period:'Nas últimas 4 semanas, o quanto você foi incomodado(a) por:', options:['Não me incomodou','Incomodou um pouco','Incomodou muito'],
+  items:['Preocupação com a sua saúde','Seu peso ou sua aparência','Pouco ou nenhum desejo ou prazer sexual','Dificuldades com marido ou esposa, parceiro(a) ou namorado(a)','O estresse de cuidar de filhos, pais ou outros familiares','Estresse no trabalho fora de casa ou na escola','Problemas ou preocupações financeiras','Não ter ninguém a quem recorrer quando tem um problema','Algo ruim que aconteceu recentemente','Pensar ou sonhar com algo terrível que aconteceu no passado, como uma casa destruída, um acidente grave, ser agredido(a) ou forçado(a) a um ato sexual'],
+  compute(v){
+    const muito = v.filter(x => x === 2).length;
+    return {total:v.reduce((a,b) => a+b, 0), max:20, unit:'pontos', noBar:true, level:{label:muito ? `${muito} fonte${muito > 1 ? 's' : ''} de estresse importante${muito > 1 ? 's' : ''}` : 'Nenhuma fonte marcada como "muito"', tone:muito >= 3 ? 2 : muito ? 1 : 0,
+      text:'A escala de estresse do PHQ não tem pontos de corte oficiais. A interpretação se faz pelos itens: as fontes marcadas como "incomodou muito" indicam onde concentrar a investigação e o cuidado.',
+      care:muito ? ['Explorar na entrevista as fontes marcadas como "incomodou muito".','Se o item 10 foi marcado, considerar rastrear trauma (PC-PTSD-5 ou PCL-5).'] : ['Seguir observando.']}};
+  },
+  flags:v => v[9] >= 1 ? [{pro:'Item 10 (lembranças ou sonhos com evento terrível) assinalado. Considere aplicar o PC-PTSD-5 ou o PCL-5.'}] : [],
+  ref:'Spitzer, Kroenke & Williams (1999). Patient Health Questionnaire (PHQ), escala de estresse psicossocial. Sem pontos de corte oficiais. Segundo phqscreeners.com, não é necessária permissão para reproduzir, traduzir, exibir ou distribuir os instrumentos PHQ. Tradução de trabalho.'
+};
+
+S.phqalcool = {
+  title:'Rastreio de Uso Abusivo de Álcool', code:'PHQ · Módulo de Álcool', cats:['out'], icon:'cup', minutes:1, kind:'validado',
+  topics:['Uso abusivo de álcool'],
+  about:'Módulo de álcool do Patient Health Questionnaire: cinco situações de prejuízo associadas ao uso de álcool nos últimos seis meses.',
+  edu:'O uso de álcool se torna abusivo quando passa a trazer prejuízos, riscos ou conflitos, mesmo sem dependência. Reconhecer esses sinais cedo facilita a mudança.',
+  period:'Responda pensando nos últimos 6 meses:', options:YN,
+  items:['Você costuma beber bebidas alcoólicas (incluindo cerveja ou vinho)?',
+    {q:'Você bebeu mesmo depois de um médico ter sugerido que parasse por causa de um problema de saúde?', p:'Nos últimos 6 meses, alguma destas situações aconteceu com você mais de uma vez?'},
+    {q:'Você bebeu, estava sob efeito do álcool ou de ressaca enquanto trabalhava, estudava ou cuidava de crianças ou de outras responsabilidades?', p:'Nos últimos 6 meses, alguma destas situações aconteceu com você mais de uma vez?'},
+    {q:'Você faltou ou se atrasou no trabalho, na escola ou em outras atividades porque estava bebendo ou de ressaca?', p:'Nos últimos 6 meses, alguma destas situações aconteceu com você mais de uma vez?'},
+    {q:'Você teve problemas para se relacionar com outras pessoas enquanto bebia?', p:'Nos últimos 6 meses, alguma destas situações aconteceu com você mais de uma vez?'},
+    {q:'Você dirigiu depois de beber várias doses ou de beber demais?', p:'Nos últimos 6 meses, alguma destas situações aconteceu com você mais de uma vez?'}],
+  compute(v){
+    const n = v.slice(1).filter(x => x === 1).length;
+    return {total:n, max:5, unit:'situações de prejuízo', noBar:true, level: v[0] === 1 && n >= 1
+      ? {label:'Sugestivo de uso abusivo de álcool', tone:2, text:'Pelo critério do PHQ, uma ou mais situações de prejuízo repetidas nos últimos seis meses sugerem uso abusivo de álcool. Recomenda-se aprofundar a avaliação.', care:['Aprofundar a investigação do padrão de consumo na entrevista.','Considerar encaminhamento para CAPS AD ou serviço especializado.']}
+      : {label: v[0] === 1 ? 'Sem indicação de uso abusivo' : 'Não consome álcool', tone:0, text:'Não foram relatadas situações de prejuízo associadas ao álcool nos últimos seis meses.', care:['Seguir observando.']}};
+  },
+  flags:v => v[5] === 1 ? [{pro:'Relato de dirigir após beber (item 6). Abordar segurança com o paciente.'}] : [],
+  ref:'Spitzer, Kroenke & Williams (1999). Patient Health Questionnaire (PHQ), módulo de álcool: indicativo de abuso com uma ou mais situações de prejuízo. Segundo phqscreeners.com, não é necessária permissão para reproduzir, traduzir, exibir ou distribuir os instrumentos PHQ. Tradução de trabalho.'
+};
+
+S.phqalimentar = {
+  title:'Rastreio de Compulsão Alimentar e Bulimia', code:'PHQ · Módulo Alimentar', cats:['out'], icon:'leaf', minutes:2, kind:'validado',
+  topics:['Compulsão alimentar','Anorexia e bulimia','Transtornos alimentares'],
+  about:'Módulo de transtornos alimentares do Patient Health Questionnaire: episódios de compulsão alimentar e comportamentos compensatórios nos últimos três meses.',
+  edu:'Na compulsão alimentar, a pessoa come grandes quantidades com sensação de perda de controle. Na bulimia, esses episódios vêm acompanhados de comportamentos para evitar ganho de peso, como vômitos ou jejum. Ambos têm tratamento.',
+  period:'Responda pensando nos últimos 3 meses:', options:YN,
+  items:['Você frequentemente sente que não consegue controlar o que ou quanto come?',
+    'Você frequentemente come, num período de até 2 horas, uma quantidade de comida que a maioria das pessoas consideraria excepcionalmente grande?',
+    'Isso aconteceu, em média, pelo menos duas vezes por semana nos últimos 3 meses?',
+    {q:'Provocou vômito?', p:'Nos últimos 3 meses, você frequentemente fez algo destas coisas para evitar ganhar peso?'},
+    {q:'Tomou mais que o dobro da dose recomendada de laxantes?', p:'Nos últimos 3 meses, você frequentemente fez algo destas coisas para evitar ganhar peso?'},
+    {q:'Jejuou, ficando pelo menos 24 horas sem comer nada?', p:'Nos últimos 3 meses, você frequentemente fez algo destas coisas para evitar ganhar peso?'},
+    {q:'Fez exercícios por mais de uma hora especificamente para não ganhar peso depois de comer em excesso?', p:'Nos últimos 3 meses, você frequentemente fez algo destas coisas para evitar ganhar peso?'},
+    'Se você respondeu "sim" a alguma das formas de evitar ganhar peso, isso aconteceu, em média, pelo menos duas vezes por semana?'],
+  compute(v){
+    const binge = v[0] === 1 && v[1] === 1 && v[2] === 1;
+    const comp = v.slice(3,7).some(x => x === 1);
+    const freq = v[7] === 1;
+    const dims = [{name:'Episódios de compulsão (itens 1 a 3)', v:v.slice(0,3).filter(x => x === 1).length, m:3, label:binge ? 'Critério atingido' : 'Critério não atingido', tone:binge ? 2 : 0},
+                  {name:'Comportamentos compensatórios (itens 4 a 7)', v:v.slice(3,7).filter(x => x === 1).length, m:4, label:comp ? 'Presentes' : 'Ausentes', tone:comp ? 2 : 0}];
+    const care = ['Avaliação com equipe multiprofissional (psicologia, psiquiatria e nutrição).','Evitar dietas restritivas sem orientação.'];
+    const level = binge && comp && freq ? {label:'Sugestivo de bulimia nervosa', tone:3, text:'Pelo algoritmo do PHQ, há episódios de compulsão alimentar frequentes acompanhados de comportamentos compensatórios frequentes. Recomenda-se avaliação especializada.', care}
+      : binge ? {label:'Sugestivo de transtorno de compulsão alimentar', tone:2, text:'Pelo algoritmo do PHQ, há episódios de compulsão alimentar frequentes sem comportamentos compensatórios frequentes. Recomenda-se aprofundar a avaliação.', care}
+      : {label:'Critérios não atingidos', tone:comp ? 1 : 0, text:comp ? 'Os critérios do PHQ não foram atingidos, mas há relato de comportamentos para evitar ganho de peso, que merecem investigação.' : 'Os critérios do PHQ para compulsão alimentar e bulimia não foram atingidos.', care:comp ? care : ['Seguir observando.']};
+    return {total:v.reduce((a,b) => a+b, 0), max:8, unit:'respostas "sim"', noBar:true, dims, level};
+  },
+  flags:v => (v[3] === 1 || v[4] === 1) ? [{pro:'Relato de vômito autoinduzido ou uso excessivo de laxantes. Risco clínico: indicar avaliação médica.'}] : [],
+  ref:'Spitzer, Kroenke & Williams (1999). Patient Health Questionnaire (PHQ), módulo de transtornos alimentares: bulimia nervosa quando os itens 1 a 3 e o item 8 são positivos; transtorno de compulsão alimentar quando os itens 1 a 3 são positivos e o item 8 é negativo. Segundo phqscreeners.com, não é necessária permissão para reproduzir, traduzir, exibir ou distribuir os instrumentos PHQ. Tradução de trabalho.'
+};
+
 S.dass21 = {
   title:'Rastreio de Depressão, Ansiedade e Estresse', code:'DASS-21', cats:['ans','bur'], icon:'wave', minutes:5, kind:'validado',
   topics:['Estresse e tensão emocional','Estresse','Ansiedade','Depressão'],

@@ -1,11 +1,11 @@
 # Catálogo de instrumentos e situação de licença
 
-Atualizado em 18/12/2026. Regra do catálogo: só entram instrumentos cuja fonte e condições de uso possam ser verificadas. Estar disponível de graça na internet não basta.
+Atualizado em 19/12/2026. Regra do catálogo: só entram instrumentos cuja fonte e condições de uso possam ser verificadas. Estar disponível de graça na internet não basta.
 
 ## Classificação
 | Instrumento | Tema | Idade / respondente | Situação | Como foi verificado |
 |---|---|---|---|---|
-| PHQ-9, GAD-7, PHQ-15, PHQ-Pânico | Depressão, ansiedade, somatização, pânico | Adultos / autorrelato | **Livre** | phqscreeners.com: "no permission is required to reproduce, translate, display or distribute" |
+| PHQ-9, GAD-7, PHQ-15, PHQ-Pânico, PHQ-4, PHQ-Estresse, PHQ-Álcool, PHQ-Alimentar | Depressão, ansiedade, somatização, pânico, estresse, álcool, alimentação | Adultos / autorrelato | **Livre** | phqscreeners.com: "no permission is required to reproduce, translate, display or distribute" |
 | PCL-5, PC-PTSD-5 | TEPT, trauma | Adultos / autorrelato | **Livre** | ptsd.va.gov: "public domain and not copyrighted" |
 | ASQ (NIMH) | Risco de suicídio | A partir de 10 anos | **Livre** | nimh.nih.gov: "free of charge" |
 | DASS-21, ITQ, ACE, SNAP-IV (18 itens) | Diversos | Ver ficha | No app; **confirmação documental pendente** | Fontes oficiais indisponíveis na verificação |
@@ -23,6 +23,9 @@ Atualizado em 18/12/2026. Regra do catálogo: só entram instrumentos cuja fonte
 | PSC-17, K10, CBI, ERQ, DERS, OCI-R, Vanderbilt, WFIRS | Diversos | — | **Necessita de confirmação documental** | — |
 | SDQ | Saúde mental infantojuvenil | — | **Utilização digital não autorizada** sem licença | — |
 | CARS, SCQ, Perfil Sensorial, ASQ-3, Denver, ETDAH, BRIEF, Conners, Barkley, SPIN, MBI, PSS (comercial), ISI, PSQI, Epworth, Y-BOCS | — | — | **Uso mediante licença ou aquisição**: não incorporar | — |
+
+## Repertório por tema
+Cada instrumento mostra a seção "Outros instrumentos para investigar este tema", com os demais instrumentos do mesmo tema (mapa `TEMAS` em `js/app.js`).
 
 ## Rastreios Psique (63)
 Instrumentos de triagem autorais, construídos a partir do DSM-5-TR e da CID-11. A ficha de cada um informa a soma simples, as faixas descritivas e a limitação: **sem validação psicométrica e sem pontos de corte oficiais**.
